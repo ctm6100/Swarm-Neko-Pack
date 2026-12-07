@@ -1,0 +1,6 @@
+{
+  "name": "antigravity-swarm-icon-board",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Swarm board sidecar wrapper with custom model pixel-art icons"
+}

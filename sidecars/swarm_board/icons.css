@@ -1,0 +1,134 @@
+/* Pixel-art custom agent icons for Antigravity Swarm */
+
+.swarm-custom-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.pane .beebox.swarm-custom-box {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  overflow: hidden;
+  transform: none !important;
+}
+
+.pane .beebox.swarm-custom-box .gsh,
+.pane .beebox.swarm-custom-box .beewrap {
+  display: none !important;
+}
+
+/* Overview tiles: lg (72x72), md (56x56), sm (44x44) */
+.pane .o2-tile.swarm-custom-host {
+  background: transparent !important;
+}
+
+.pane .o2-tile.swarm-custom-host .beebox.swarm-custom-box {
+  width: 100%;
+  height: 100%;
+}
+
+/* Onboarding compact icon tile */
+.pane .o2-onb-i.swarm-custom-host {
+  width: 32px;
+  height: 32px;
+  background: transparent !important;
+  overflow: hidden;
+  padding: 0;
+}
+
+.pane .o2-onb-i.swarm-custom-host img.swarm-custom-icon {
+  width: 100%;
+  height: 100%;
+}
+
+/* Members tab avatar container: keep rounded-square shape and outer status dot */
+.pane .o2-mav.bee.swarm-custom-host {
+  width: 44px;
+  height: 44px;
+  justify-self: center;
+  border-radius: 10px;
+  background: transparent !important;
+  overflow: visible;
+}
+
+.pane .o2-mav.bee.swarm-custom-host .beebox.swarm-custom-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+}
+
+/* Board feed message avatar */
+.msg-av.bee.swarm-custom-host {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: transparent !important;
+  overflow: hidden;
+  padding: 0;
+}
+
+.msg-av.bee.swarm-custom-host img.swarm-custom-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+/* Overview worker chips */
+.pane .o2-wchip.bee.swarm-custom-host .beebox.swarm-custom-box {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+}
+
+/* Overview "All" trio mini-swarm */
+.pane .o2-swarm .o2-sb.swarm-custom-host {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.pane .o2-swarm .o2-sb.swarm-custom-host .beebox.swarm-custom-box {
+  width: 18px;
+  height: 18px;
+}
+
+/* Hive graph bees */
+.pane .hv-bee.swarm-custom-host .beebox.swarm-custom-box {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+
+.pane .hv-bee.sz-q.swarm-custom-host .beebox.swarm-custom-box {
+  width: 54px;
+  height: 54px;
+  border-radius: 10px;
+}
+
+.pane .hv-bee.sz-xs.swarm-custom-host .beebox.swarm-custom-box {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+}
+
+/* Hive cell detail drawer rows */
+.pane .hv-row img.swarm-custom-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+
+/* Graph SVG nodes */
+image.node-bee.swarm-custom-svg-icon {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}

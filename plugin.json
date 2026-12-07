@@ -1,0 +1,7 @@
+{
+  "name": "antigravity-swarm-icon",
+  "displayName": "Swarm Custom Icons",
+  "description": "Replaces Swarm's default bee icons on Coordinator and worker agent cards with model-specific pixel-art PNG avatars.",
+  "version": "1.0.0",
+  "logo": "assets/icons/gemini-pro-orchestrator.png"
+}
