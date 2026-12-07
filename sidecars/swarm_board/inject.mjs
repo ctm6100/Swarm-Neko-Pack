@@ -5,7 +5,8 @@ import { basename, dirname, join, resolve } from 'node:path';
 const CSS_TAG = '<link rel="stylesheet" href="/swarm-icons/icons.css">';
 const SCRIPT_TAGS =
   '<script src="/swarm-icons/resolver.js"></script>\n' +
-  '  <script src="/swarm-icons/override.js"></script>';
+  '  <script src="/swarm-icons/override.js"></script>\n' +
+  '  <script src="/swarm-icons/config_ui.js"></script>';
 
 /**
  * Injects the custom icon stylesheet and scripts into Swarm's index.html.

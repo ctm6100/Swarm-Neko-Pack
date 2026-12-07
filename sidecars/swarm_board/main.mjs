@@ -3,9 +3,20 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { SidecarApp, Response } from 'sidecar_sdk';
 import { findBuiltinSwarmBoard, injectSwarmIconsHtml } from './inject.mjs';
+import {
+  deleteModelIcons,
+  loadConfig,
+  readCustomAsset,
+  resetConfig,
+  resolveConfigDir,
+  saveModelIcons,
+  setCoordinatorIcon,
+  setEnabled,
+} from './config_store.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ICONS_DIR = resolve(__dirname, '../../assets/icons');
+const CONFIG_DIR = resolveConfigDir();
 
 const origPage = SidecarApp.prototype.page;
 SidecarApp.prototype.page = function patchedPage(route, handler) {
@@ -36,6 +47,107 @@ SidecarApp.prototype.run = function patchedRun(...args) {
       new Response(readFileSync(join(__dirname, 'override.js'), 'utf-8'), {
         contentType: 'application/javascript',
       }),
+    'GET'
+  );
+  this.api(
+    '/swarm-icons/config_ui.js',
+    () =>
+      new Response(readFileSync(join(__dirname, 'config_ui.js'), 'utf-8'), {
+        contentType: 'application/javascript',
+      }),
+    'GET'
+  );
+
+  // User config & custom uploaded icon routes
+  this.api('/swarm-icons/config', () => loadConfig(CONFIG_DIR), 'GET');
+
+  this.api(
+    '/swarm-icons/config/toggle',
+    (data) => {
+      const enabled = data && typeof data.enabled === 'boolean' ? data.enabled : true;
+      return setEnabled(CONFIG_DIR, enabled);
+    },
+    'POST'
+  );
+
+  this.api(
+    '/swarm-icons/config/coordinator',
+    (data) => {
+      try {
+        return setCoordinatorIcon(CONFIG_DIR, data?.coordinatorIcon || 'auto');
+      } catch (err) {
+        return new Response(
+          JSON.stringify({ error: err?.message || 'Failed to update coordinator icon.' }),
+          { status: 400, contentType: 'application/json' }
+        );
+      }
+    },
+    'POST'
+  );
+
+  this.api(
+    '/swarm-icons/config/model',
+    (data) => {
+      try {
+        return saveModelIcons(CONFIG_DIR, data || {});
+      } catch (err) {
+        return new Response(JSON.stringify({ error: err?.message || 'Failed to save icon.' }), {
+          status: 400,
+          contentType: 'application/json',
+        });
+      }
+    },
+    'POST'
+  );
+
+  this.api(
+    '/swarm-icons/config/delete',
+    (data) => {
+      try {
+        const modelId = data?.modelId || '';
+        const slot = data?.slot || 'all';
+        return deleteModelIcons(CONFIG_DIR, modelId, slot);
+      } catch (err) {
+        return new Response(JSON.stringify({ error: err?.message || 'Failed to delete icon.' }), {
+          status: 400,
+          contentType: 'application/json',
+        });
+      }
+    },
+    'POST'
+  );
+
+  this.api(
+    '/swarm-icons/config/reset',
+    () => {
+      try {
+        return resetConfig(CONFIG_DIR);
+      } catch (err) {
+        return new Response(JSON.stringify({ error: err?.message || 'Failed to reset settings.' }), {
+          status: 400,
+          contentType: 'application/json',
+        });
+      }
+    },
+    'POST'
+  );
+
+  this.api(
+    '/swarm-icons/custom',
+    (data) => {
+      const asset = readCustomAsset(CONFIG_DIR, data?.file || '');
+      if (!asset) {
+        return new Response('not found', { status: 404 });
+      }
+      return new Response(asset.buffer, {
+        contentType: asset.contentType,
+        headers: {
+          'Cache-Control': 'public, max-age=31536000, immutable',
+          'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+          'X-Content-Type-Options': 'nosniff',
+        },
+      });
+    },
     'GET'
   );
 

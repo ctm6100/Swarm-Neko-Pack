@@ -126,7 +126,7 @@
       .replace(/(^|-)extra-high($|-)/g, '$1xhigh$2')
       .replace(/(^|-)x-high($|-)/g, '$1xhigh$2')
       .replace(/(^|-)med($|-)/g, '$1medium$2');
-    return s;
+    return s.replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
   }
 
   function extractEffort(norm, allowedTiers) {
@@ -195,11 +195,84 @@
     return null;
   }
 
+  let userConfig = { enabled: true, coordinatorIcon: 'auto', models: {} };
+  let userModels = new Map();
+
+  function setUserConfig(cfg) {
+    const enabled = typeof cfg?.enabled === 'boolean' ? cfg.enabled : true;
+    const coord =
+      typeof cfg?.coordinatorIcon === 'string' && cfg.coordinatorIcon.trim()
+        ? cfg.coordinatorIcon.trim().toLowerCase()
+        : 'auto';
+    const nextModels = {};
+    const nextMap = new Map();
+    if (cfg && cfg.models && typeof cfg.models === 'object') {
+      for (const [k, v] of Object.entries(cfg.models)) {
+        const id = normalizeModelId(k);
+        if (!id || !v || typeof v !== 'object') continue;
+        const entry = {};
+        if (typeof v.awake === 'string' && v.awake) entry.awake = v.awake;
+        if (typeof v.sleep === 'string' && v.sleep) entry.sleep = v.sleep;
+        if (entry.awake || entry.sleep) {
+          nextModels[id] = entry;
+          nextMap.set(id, entry);
+        }
+      }
+    }
+    userConfig = { enabled, coordinatorIcon: coord, models: nextModels };
+    userModels = nextMap;
+    return userConfig;
+  }
+
+  function getUserConfig() {
+    return {
+      enabled: userConfig.enabled,
+      coordinatorIcon: userConfig.coordinatorIcon,
+      models: { ...userConfig.models },
+    };
+  }
+
+  function toAssetUrl(iconRef) {
+    if (!iconRef || typeof iconRef !== 'string') return null;
+    if (iconRef.startsWith('custom/')) {
+      return '/swarm-icons/custom?file=' + encodeURIComponent(iconRef.slice(7));
+    }
+    return '/swarm-icons/assets/' + encodeURIComponent(iconRef);
+  }
+
   function resolveModelIcon(modelId, options) {
+    if (!userConfig.enabled) return null;
     const opts = options && typeof options === 'object' ? options : {};
-    const base = resolveBaseModelIcon(modelId, opts);
+    const isCoordinator =
+      Boolean(opts.isCoordinator) ||
+      String(opts.role || '').trim().toLowerCase() === 'coordinator';
+    const effectiveModelId =
+      isCoordinator && userConfig.coordinatorIcon && userConfig.coordinatorIcon !== 'auto'
+        ? userConfig.coordinatorIcon
+        : modelId;
+    const norm = normalizeModelId(effectiveModelId);
+    const sleeping = isSleepingState(opts);
+    const base = resolveBaseModelIcon(effectiveModelId, opts);
+    const baseId = base ? base.slice(0, -4) : '';
+    const customEntry =
+      (norm && userModels.get(norm)) ||
+      (baseId && userModels.get(baseId)) ||
+      null;
+
+    if (customEntry) {
+      if (sleeping) {
+        if (customEntry.sleep) return 'custom/' + customEntry.sleep;
+        if (base) return toSleepIcon(base);
+        if (customEntry.awake) return 'custom/' + customEntry.awake;
+      } else {
+        if (customEntry.awake) return 'custom/' + customEntry.awake;
+        if (base) return base;
+        if (customEntry.sleep) return 'custom/' + customEntry.sleep;
+      }
+    }
+
     if (!base) return null;
-    return isSleepingState(opts) ? toSleepIcon(base) : base;
+    return sleeping ? toSleepIcon(base) : base;
   }
 
   const api = {
@@ -208,6 +281,9 @@
     normalizeModelId,
     isSleepingState,
     toSleepIcon,
+    toAssetUrl,
+    setUserConfig,
+    getUserConfig,
     resolveModelIcon,
   };
 

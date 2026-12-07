@@ -1,9 +1,18 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import {
+  deleteModelIcons,
+  loadConfig,
+  readCustomAsset,
+  resetConfig,
+  saveModelIcons,
+  setCoordinatorIcon,
+  setEnabled,
+} from '../sidecars/swarm_board/config_store.mjs';
 import { injectSwarmIconsHtml } from '../sidecars/swarm_board/inject.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -274,12 +283,17 @@ const injected = injectSwarmIconsHtml(sampleHtml);
 assert.ok(injected.includes('<link rel="stylesheet" href="/swarm-icons/icons.css">'));
 assert.ok(injected.includes('<script src="/swarm-icons/resolver.js"></script>'));
 assert.ok(injected.includes('<script src="/swarm-icons/override.js"></script>'));
+assert.ok(injected.includes('<script src="/swarm-icons/config_ui.js"></script>'));
 
 const hiveIdx = injected.indexOf('/hive.js');
 const resIdx = injected.indexOf('/swarm-icons/resolver.js');
 const ovrIdx = injected.indexOf('/swarm-icons/override.js');
+const cfgIdx = injected.indexOf('/swarm-icons/config_ui.js');
 const appIdx = injected.indexOf('/app.js');
-assert.ok(hiveIdx < resIdx && resIdx < ovrIdx && ovrIdx < appIdx, 'Scripts must load after hive.js and before app.js');
+assert.ok(
+  hiveIdx < resIdx && resIdx < ovrIdx && ovrIdx < cfgIdx && cfgIdx < appIdx,
+  'Scripts must load after hive.js and before app.js'
+);
 assert.equal(injectSwarmIconsHtml(injected), injected, 'HTML injection must be idempotent');
 
 const builtinIndexPath = join(
@@ -303,6 +317,154 @@ if (existsSync(builtinIndexPath)) {
   assert.ok(rHive !== -1 && rRes > rHive && rOvr > rRes && rApp > rOvr, 'Real builtin index.html injection order must be valid');
 }
 
+// 8. Persistent config store & custom model / enable-disable resolution tests
+const tmpCfgDir = mkdtempSync(join(tmpdir(), 'swarm-neko-cfg-'));
+try {
+  assert.deepEqual(loadConfig(tmpCfgDir), { enabled: true, coordinatorIcon: 'auto', models: {} });
+
+  const disabledCfg = setEnabled(tmpCfgDir, false);
+  assert.equal(disabledCfg.enabled, false);
+  assert.equal(loadConfig(tmpCfgDir).enabled, false);
+
+  resolver.setUserConfig(disabledCfg);
+  assert.equal(resolver.resolveModelIcon('gemini-4-neon-medium'), null);
+  assert.equal(resolver.resolveModelIcon('', { isCoordinator: true }), null);
+
+  setEnabled(tmpCfgDir, true);
+  const tinyPngDataUrl =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+
+  const addedCfg = saveModelIcons(tmpCfgDir, {
+    modelId: 'openai/gpt-5-high',
+    awakeDataUrl: tinyPngDataUrl,
+    sleepDataUrl: tinyPngDataUrl,
+  });
+  assert.ok(addedCfg.models['gpt-5-high']?.awake);
+  assert.ok(addedCfg.models['gpt-5-high']?.sleep);
+
+  // Rapid consecutive overwrite produces distinct immutable filenames and cleans up previous file
+  const firstAwake = addedCfg.models['gpt-5-high'].awake;
+  const overwrittenCfg = saveModelIcons(tmpCfgDir, {
+    modelId: 'openai/gpt-5-high',
+    awakeDataUrl: tinyPngDataUrl,
+  });
+  assert.notEqual(overwrittenCfg.models['gpt-5-high'].awake, firstAwake);
+  assert.equal(readCustomAsset(tmpCfgDir, firstAwake), null);
+
+  const asset = readCustomAsset(tmpCfgDir, overwrittenCfg.models['gpt-5-high'].awake);
+  assert.ok(asset && asset.contentType === 'image/png' && asset.buffer.subarray(0, 8).equals(PNG_MAGIC));
+  assert.equal(readCustomAsset(tmpCfgDir, '../config.json'), null);
+
+  const overrideCfg = saveModelIcons(tmpCfgDir, {
+    modelId: 'gemini-4-neon-medium',
+    awakeDataUrl: tinyPngDataUrl,
+  });
+  const awakeOnlyCustom = saveModelIcons(tmpCfgDir, {
+    modelId: 'deepseek-r1',
+    awakeDataUrl: tinyPngDataUrl,
+  });
+  resolver.setUserConfig(awakeOnlyCustom);
+
+  // Overridden built-in: custom awake, built-in sleep
+  assert.equal(
+    resolver.resolveModelIcon('gemini-4-neon-medium', { status: 'working' }),
+    `custom/${overrideCfg.models['gemini-4-neon-medium'].awake}`
+  );
+  assert.equal(
+    resolver.resolveModelIcon('gemini-4-neon-medium', { status: 'parked' }),
+    'gemini-4-neon-medium-sleep.png'
+  );
+  // New custom model with both awake and sleep
+  assert.equal(
+    resolver.resolveModelIcon('openai/gpt-5-high', { status: 'working' }),
+    `custom/${overwrittenCfg.models['gpt-5-high'].awake}`
+  );
+  assert.equal(
+    resolver.resolveModelIcon('openai/gpt-5-high', { status: 'parked' }),
+    `custom/${overwrittenCfg.models['gpt-5-high'].sleep}`
+  );
+  // New custom model with awake only falls back to awake when sleeping
+  assert.equal(
+    resolver.resolveModelIcon('deepseek-r1', { status: 'parked' }),
+    `custom/${awakeOnlyCustom.models['deepseek-r1'].awake}`
+  );
+  assert.equal(
+    resolver.toAssetUrl(`custom/${overwrittenCfg.models['gpt-5-high'].awake}`),
+    `/swarm-icons/custom?file=${encodeURIComponent(overwrittenCfg.models['gpt-5-high'].awake)}`
+  );
+
+  // Delete sleep slot, then full model
+  const afterSlotDel = deleteModelIcons(tmpCfgDir, 'gpt-5-high', 'sleep');
+  assert.ok(afterSlotDel.models['gpt-5-high']?.awake);
+  assert.equal(afterSlotDel.models['gpt-5-high']?.sleep, undefined);
+
+  const afterFullDel = deleteModelIcons(tmpCfgDir, 'gpt-5-high', 'all');
+  assert.equal(afterFullDel.models['gpt-5-high'], undefined);
+
+  // Coordinator icon override (e.g. Orchestrator Neon while Swarm reports Executor model)
+  const coordCfg = setCoordinatorIcon(tmpCfgDir, 'gemini-pro-orchestrator-neon');
+  assert.equal(coordCfg.coordinatorIcon, 'gemini-pro-orchestrator-neon');
+  resolver.setUserConfig(coordCfg);
+  assert.equal(
+    resolver.resolveModelIcon('gemini-4-hydrogen-high', { isCoordinator: true, status: 'working' }),
+    'gemini-pro-orchestrator-neon.png'
+  );
+  assert.equal(
+    resolver.resolveModelIcon('gemini-4-hydrogen-high', { isCoordinator: true, status: 'parked' }),
+    'gemini-pro-orchestrator-neon-sleep.png'
+  );
+  // Worker on same Executor model is unaffected by coordinatorIcon setting
+  assert.equal(
+    resolver.resolveModelIcon('gemini-4-hydrogen-high', { role: 'worker', status: 'working' }),
+    'gemini-4-hydrogen-high.png'
+  );
+  assert.throws(
+    () => setCoordinatorIcon(tmpCfgDir, 'not-an-orchestrator'),
+    /Invalid coordinator icon/
+  );
+
+  // Reset all settings & custom uploaded icons back to default
+  setEnabled(tmpCfgDir, false);
+  const resetResult = resetConfig(tmpCfgDir);
+  assert.deepEqual(resetResult, { enabled: true, coordinatorIcon: 'auto', models: {} });
+  assert.deepEqual(loadConfig(tmpCfgDir), { enabled: true, coordinatorIcon: 'auto', models: {} });
+  assert.equal(readCustomAsset(tmpCfgDir, awakeOnlyCustom.models['deepseek-r1'].awake), null);
+
+  assert.throws(
+    () => saveModelIcons(tmpCfgDir, { modelId: 'bad', awakeDataUrl: 'data:text/plain;base64,aGk=' }),
+    /Unsupported image format/
+  );
+
+  // Dual upload failure atomicity: valid awake + invalid sleep must not clobber existing icon
+  const atomicSeed = saveModelIcons(tmpCfgDir, {
+    modelId: 'ollama/llama3:8b',
+    awakeDataUrl: tinyPngDataUrl,
+  });
+  const seedFile = atomicSeed.models['llama38b']?.awake;
+  assert.ok(seedFile, 'Special chars like ":" must normalize consistently in config_store');
+  assert.throws(
+    () =>
+      saveModelIcons(tmpCfgDir, {
+        modelId: 'ollama/llama3:8b',
+        awakeDataUrl: tinyPngDataUrl,
+        sleepDataUrl: 'data:text/plain;base64,aGk=',
+      }),
+    /Unsupported image format/
+  );
+  assert.equal(loadConfig(tmpCfgDir).models['llama38b']?.awake, seedFile);
+  assert.ok(readCustomAsset(tmpCfgDir, seedFile), 'Previous awake file must remain intact on failed dual upload');
+  resolver.setUserConfig(loadConfig(tmpCfgDir));
+  assert.equal(
+    resolver.resolveModelIcon('ollama/llama3:8b', { status: 'working' }),
+    `custom/${seedFile}`,
+    'resolver.js must normalize special chars identically to config_store.mjs'
+  );
+
+  resolver.setUserConfig({ enabled: true, models: {} });
+} finally {
+  rmSync(tmpCfgDir, { recursive: true, force: true });
+}
+
 console.log(
-  `PASS: Verified ${ALL_EXPECTED_ICONS.length} PNG assets (${EXPECTED_ICONS.length} awake + ${EXPECTED_SLEEP_ICONS.length} sleeping), manifests, all model IDs, coordinator & worker fallbacks, and HTML injection.`
+  `PASS: Verified ${ALL_EXPECTED_ICONS.length} PNG assets (${EXPECTED_ICONS.length} awake + ${EXPECTED_SLEEP_ICONS.length} sleeping), manifests, config store, custom models, enable/disable toggle, all model IDs, coordinator & worker fallbacks, and HTML injection.`
 );

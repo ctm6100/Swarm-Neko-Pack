@@ -11,6 +11,48 @@
     return String(name || '').trim().toLowerCase();
   }
 
+  const COORDINATOR_COLOR = '#f5c542';
+  const AGENT_PALETTE = [
+    '#38bdf8', // sky
+    '#f472b6', // pink
+    '#34d399', // emerald
+    '#fb923c', // orange
+    '#a78bfa', // violet
+    '#f87171', // coral
+    '#2dd4bf', // teal
+    '#facc15', // yellow
+    '#818cf8', // indigo
+    '#4ade80', // green
+    '#e879f9', // fuchsia
+    '#60a5fa', // blue
+    '#fb7185', // rose
+    '#a3e635', // lime
+    '#22d3ee', // cyan
+    '#c084fc', // purple
+  ];
+
+  function colorForAgent(name) {
+    const k = keyOf(name);
+    if (!k) return '';
+    if (k === 'coordinator' || (leadKey && k === leadKey)) {
+      return COORDINATOR_COLOR;
+    }
+    const workers = [];
+    for (const [mk, info] of memberMap.entries()) {
+      if (mk === 'coordinator' || (leadKey && mk === leadKey)) continue;
+      if (info && info.role === 'coordinator') continue;
+      workers.push(mk);
+    }
+    workers.sort();
+    const idx = workers.indexOf(k);
+    if (idx !== -1) {
+      return AGENT_PALETTE[idx % AGENT_PALETTE.length];
+    }
+    let h = 7;
+    for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
+    return AGENT_PALETTE[h % AGENT_PALETTE.length];
+  }
+
   function escAttr(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({
       '&': '&amp;',
@@ -100,7 +142,7 @@
       role: info ? info.role : '',
       sleeping,
     });
-    return file ? '/swarm-icons/assets/' + encodeURIComponent(file) : null;
+    return file ? resolver.toAssetUrl(file) : null;
   }
 
   function applyBoxIcon(box) {
@@ -112,14 +154,23 @@
 
     if (!url) {
       box.classList.remove('swarm-custom-box');
-      if (host) host.classList.remove('swarm-custom-host');
+      box.style.removeProperty('--swarm-agent-color');
+      if (host) {
+        host.classList.remove('swarm-custom-host');
+        host.style.removeProperty('--swarm-agent-color');
+      }
       const oldImg = box.querySelector(':scope > img.swarm-custom-icon');
       if (oldImg) oldImg.remove();
       return;
     }
 
+    const agentColor = colorForAgent(wrap.dataset.bee);
     box.classList.add('swarm-custom-box');
-    if (host) host.classList.add('swarm-custom-host');
+    if (agentColor) box.style.setProperty('--swarm-agent-color', agentColor);
+    if (host) {
+      host.classList.add('swarm-custom-host');
+      if (agentColor) host.style.setProperty('--swarm-agent-color', agentColor);
+    }
 
     let img = box.querySelector(':scope > img.swarm-custom-icon');
     if (!img) {
@@ -145,13 +196,42 @@
           img.dataset.swarmOrigSrc = img.getAttribute('src') || '';
         }
         img.classList.add('swarm-custom-icon');
+        const agentColor = colorForAgent(row.dataset.n);
+        if (agentColor) img.style.setProperty('--swarm-agent-color', agentColor);
         if (img.getAttribute('src') !== url) {
           img.setAttribute('src', url);
         }
       } else if (img.dataset.swarmOrigSrc) {
         img.classList.remove('swarm-custom-icon');
+        img.style.removeProperty('--swarm-agent-color');
         img.setAttribute('src', img.dataset.swarmOrigSrc);
         delete img.dataset.swarmOrigSrc;
+      }
+    });
+  }
+
+  function applyFeedAvatars(root) {
+    root.querySelectorAll('.msg-av[data-swarm-agent]').forEach((av) => {
+      const agent = av.dataset.swarmAgent;
+      if (!agent) return;
+      const url = resolveAgentIconUrl(agent);
+      const img = av.querySelector('img');
+      if (!img) return;
+      if (url) {
+        av.classList.add('swarm-custom-host');
+        const agentColor = colorForAgent(agent);
+        if (agentColor) av.style.setProperty('--swarm-agent-color', agentColor);
+        img.classList.add('swarm-custom-icon');
+        if (img.getAttribute('src') !== url) {
+          img.setAttribute('src', url);
+        }
+      } else {
+        av.classList.remove('swarm-custom-host');
+        av.style.removeProperty('--swarm-agent-color');
+        img.classList.remove('swarm-custom-icon');
+        if (av.dataset.swarmOrigBee) {
+          img.setAttribute('src', av.dataset.swarmOrigBee);
+        }
       }
     });
   }
@@ -160,6 +240,7 @@
     if (!root || !root.querySelectorAll) return;
     root.querySelectorAll('.beebox').forEach(applyBoxIcon);
     applyHiveRows(root);
+    applyFeedAvatars(root);
   }
 
   // Wrap fetch so /api/swarm snapshots update memberMap before app.js renders.
@@ -213,12 +294,20 @@
 
     if (typeof hive.avatarHtml === 'function') {
       const origAvatarHtml = hive.avatarHtml.bind(hive);
+      const origBeeSrcForFallback = typeof hive.beeSrc === 'function' ? hive.beeSrc.bind(hive) : null;
       hive.avatarHtml = function (name) {
         const url = resolveAgentIconUrl(name);
+        const origBee = origBeeSrcForFallback ? origBeeSrcForFallback(name) : '';
         if (url) {
-          return `<span class="msg-av bee swarm-custom-host" aria-hidden="true"><img class="swarm-custom-icon" src="${escAttr(url)}" alt="" width="32" height="32" draggable="false"></span>`;
+          const agentColor = colorForAgent(name);
+          const colorStyle = agentColor ? ` style="--swarm-agent-color:${escAttr(agentColor)}"` : '';
+          return `<span class="msg-av bee swarm-custom-host"${colorStyle} data-swarm-agent="${escAttr(name)}" data-swarm-orig-bee="${escAttr(origBee)}" aria-hidden="true"><img class="swarm-custom-icon" src="${escAttr(url)}" alt="" width="32" height="32" draggable="false"></span>`;
         }
-        return origAvatarHtml(name);
+        const raw = origAvatarHtml(name);
+        return raw.replace(
+          /^<span\s+class="msg-av bee"/,
+          `<span class="msg-av bee" data-swarm-agent="${escAttr(name)}" data-swarm-orig-bee="${escAttr(origBee)}"`
+        );
       };
     }
 
@@ -271,4 +360,28 @@
       startObserver();
     }
   }
+
+  function applyConfig(cfg) {
+    const normalized = resolver.setUserConfig(cfg);
+    applyIcons(document);
+    window.dispatchEvent(new CustomEvent('swarm-icons-config-changed', { detail: normalized }));
+    return normalized;
+  }
+
+  function loadConfig() {
+    if (typeof origFetch !== 'function') return Promise.resolve(resolver.getUserConfig());
+    return origFetch('/swarm-icons/config', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((cfg) => (cfg ? applyConfig(cfg) : resolver.getUserConfig()))
+      .catch(() => resolver.getUserConfig());
+  }
+
+  window.SwarmIconsController = {
+    applyConfig,
+    loadConfig,
+    getConfig: () => resolver.getUserConfig(),
+    refreshAll: () => applyIcons(document),
+  };
+
+  loadConfig();
 })();

@@ -15,12 +15,21 @@
 | :---: | :---: |
 | <img src="assets/screenshots/overview.png" alt="Swarm Overview with Neko Pack icons" width="380" /> | <img src="assets/screenshots/members.png" alt="Swarm Members with awake and sleeping Neko Pack icons" width="380" /> |
 
+### Icons Config Menu
+
+Click **`Icons`** in the top-right Swarm header bar (next to `● Live`) to open the built-in config menu — toggle custom icons **Enabled / Disabled** live, click any model's **Awake** or **Sleep** thumbnail to upload your own image, add new model IDs with custom icons, or **Reset to Default** anytime (all settings and uploaded images persist across restarts).
+
+<p align="center">
+  <img src="assets/screenshots/config-menu.png" alt="Swarm Neko Pack Icons Config Menu" width="460" />
+</p>
+
 ## Features
 
 - **Pure Texture Pack**: Dynamically wraps Antigravity's built-in `swarm_board` sidecar in memory — **Overview**, **Board**, **Members**, **Graph**, search, filters, channels, and future Antigravity updates stay completely default.
 - **Live Awake & Sleeping (`zZ`) Swapping**: Automatically displays `<model-id>.png` while an agent is active (`working`, `needs_you`, `waiting_on`) and switches to `<model-id>-sleep.png` when idle/parked (`parked`, `waiting`, `landed`, `retired`, `killed`).
 - **Crisp Pixel Art**: Renders with `image-rendering: pixelated` inside Swarm's existing rounded-square avatar containers without clipping status dots.
 - **Graceful Fallbacks**: Strips provider prefixes (`google/`, `anthropic/`, `models/`), matches case-insensitively, falls back to the closest family tier when needed, defaults an unspecified Coordinator to `gemini-pro-orchestrator`, and keeps Swarm's default bee icon for unmapped models.
+- **Built-in Icons Config Menu**: Click **Icons** in the Swarm header bar to toggle custom icons **Enabled / Disabled** live (instant revert to default bees), replace any built-in model's awake or sleeping (`zZ`) icon with your own image, or add brand-new model IDs with custom icons.
 - **Non-Destructive & Reversible**: Never modifies built-in Antigravity files; uninstalling restores the default bees immediately.
 
 ## Icon Gallery (20 Awake + 20 Sleeping)
@@ -60,10 +69,10 @@
 Because Antigravity loads user plugins in `~/.gemini/config/plugins/` ahead of built-in plugins, installing this repo as `~/.gemini/config/plugins/swarm` shadows the built-in Swarm plugin non-destructively so the default **Swarm** tab renders the custom icons directly.
 
 ```bash
-git clone https://github.com/ctm6100/Swarm-Neko-Pack-.git ~/.gemini/config/plugins/swarm
+git clone https://github.com/ctm6100/Swarm-Neko-Pack.git ~/.gemini/config/plugins/swarm
 ```
 
-*(For local development, symlink your working copy instead: `ln -sfn /path/to/Swarm-Neko-Pack- ~/.gemini/config/plugins/swarm`.)*
+*(For local development, symlink your working copy instead: `ln -sfn /path/to/Swarm-Neko-Pack ~/.gemini/config/plugins/swarm`.)*
 
 Then:
 1. Open Antigravity's **Customizations → Plugins** panel and confirm **Swarm** is enabled.
@@ -74,7 +83,7 @@ Then:
 Antigravity does not expose a native cross-plugin icon hook for built-in sidecars. Instead:
 
 1. `sidecars/swarm_board/main.mjs` patches `SidecarApp.prototype.page` and `SidecarApp.prototype.run` in memory, ensures `SWARM_OVERVIEW` and `SWARM_GRAPH_TAB` stay enabled, and dynamically imports Antigravity's untouched built-in `swarm_board/main.mjs`.
-2. On `/`, it injects `/swarm-icons/icons.css`, `/swarm-icons/resolver.js`, and `/swarm-icons/override.js` and registers `/swarm-icons/assets/<file>.png` for all 40 bundled PNGs.
+2. On `/`, it injects `/swarm-icons/icons.css`, `/swarm-icons/resolver.js`, `/swarm-icons/override.js`, and `/swarm-icons/config_ui.js` and registers `/swarm-icons/assets/<file>.png` for all 40 bundled PNGs.
 3. In the browser, `override.js` intercepts `/api/swarm` snapshots and wraps `window.SwarmHive` to swap bee sprites in place with awake or sleeping pixel-art PNGs.
 
 ## Uninstall / Restore Default Bees
