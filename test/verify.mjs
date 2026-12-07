@@ -84,7 +84,7 @@ const allowedPluginKeys = new Set([
 for (const key of Object.keys(pluginJson)) {
   assert.ok(allowedPluginKeys.has(key), `Unexpected plugin.json field: ${key}`);
 }
-assert.equal(pluginJson.name, 'antigravity-swarm-icon');
+assert.equal(pluginJson.name, 'swarm');
 assert.ok(existsSync(join(ROOT, pluginJson.logo)), 'plugin.json logo must exist');
 
 const sidecarJson = JSON.parse(
@@ -93,6 +93,8 @@ const sidecarJson = JSON.parse(
 assert.equal(sidecarJson.command, 'node');
 assert.deepEqual(sidecarJson.args, ['main.mjs']);
 assert.equal(sidecarJson.has_web_ui, true);
+assert.equal(sidecarJson.env?.SWARM_OVERVIEW, 'true');
+assert.equal(sidecarJson.env?.SWARM_GRAPH_TAB, 'true');
 assert.equal(sidecarJson.ui_config?.views?.[0]?.entrypoint, 'SIDECAR_UI_ENTRYPOINT_AUX_PANE');
 
 const sidecarPkg = JSON.parse(

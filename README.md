@@ -1,55 +1,93 @@
-# Antigravity Swarm Custom Icons (`antigravity-swarm-icon`)
+<p align="center">
+  <img src="assets/icons/gemini-pro-orchestrator.png" alt="Swarm Neko Pack" width="88" height="88" />
+</p>
 
-Replaces Swarm's default procedural pixel-art bee avatars on Coordinator and worker agent cards (Overview, Members, Board feed, and Graph) with model-specific pixel-art PNG icons bundled in `assets/icons/`.
+<h1 align="center">Swarm Neko Pack</h1>
 
-## How It Hooks In
+<p align="center">
+  A non-destructive pixel-art texture pack plugin for Antigravity's Swarm UI.<br />
+  Replaces the default bee avatars with model-specific <strong>awake</strong> and <strong>sleeping (<code>zZ</code>)</strong> neko icons while keeping 100% of the default Swarm UI and features.
+</p>
 
-Antigravity's Swarm UI is served by a Node.js sidecar (`sidecars/swarm_board/main.mjs`) inside the built-in `swarm` plugin (`~/.gemini/antigravity/builtin/plugins/swarm/`), and Antigravity does not expose a native UI/icon override hook between plugins.
+## Preview
 
-To keep everything **non-destructive, self-contained, and reversible**:
+| Overview Tab | Members Tab |
+| :---: | :---: |
+| <img src="assets/screenshots/overview.png" alt="Swarm Overview with Neko Pack icons" width="380" /> | <img src="assets/screenshots/members.png" alt="Swarm Members with awake and sleeping Neko Pack icons" width="380" /> |
 
-1. This plugin ships its own `swarm_board` sidecar (`sidecars/swarm_board/main.mjs`) that wraps `SidecarApp.prototype.page` and `SidecarApp.prototype.run` in memory before dynamically importing Antigravity's built-in `swarm_board/main.mjs`.
-2. When serving `/`, it injects `/swarm-icons/icons.css`, `/swarm-icons/resolver.js`, and `/swarm-icons/override.js` into Swarm's HTML and registers `/swarm-icons/assets/<model>.png` routes for all 40 bundled PNGs (20 awake + 20 sleeping).
-3. In the browser, `override.js` captures `/api/swarm` member snapshots, resolves each agent's `model` ID (stripping prefixes like `google/`, `anthropic/`, or `models/`, case-insensitively) to its matching PNG—automatically switching to `<model-id>-sleep.png` when an agent or Coordinator is idle/sleeping and back to `<model-id>.png` when active—and renders it with `image-rendering: pixelated` inside Swarm's rounded-square avatar containers. Unmapped worker models fall back to Swarm's default bee icon, and an unspecified Coordinator falls back to `gemini-pro-orchestrator.png` (or `gemini-pro-orchestrator-sleep.png` while idle).
+## Features
 
-No built-in Antigravity files are modified.
+- **Pure Texture Pack**: Dynamically wraps Antigravity's built-in `swarm_board` sidecar in memory — **Overview**, **Board**, **Members**, **Graph**, search, filters, channels, and future Antigravity updates stay completely default.
+- **Live Awake & Sleeping (`zZ`) Swapping**: Automatically displays `<model-id>.png` while an agent is active (`working`, `needs_you`, `waiting_on`) and switches to `<model-id>-sleep.png` when idle/parked (`parked`, `waiting`, `landed`, `retired`, `killed`).
+- **Crisp Pixel Art**: Renders with `image-rendering: pixelated` inside Swarm's existing rounded-square avatar containers without clipping status dots.
+- **Graceful Fallbacks**: Strips provider prefixes (`google/`, `anthropic/`, `models/`), matches case-insensitively, falls back to the closest family tier when needed, defaults an unspecified Coordinator to `gemini-pro-orchestrator`, and keeps Swarm's default bee icon for unmapped models.
+- **Non-Destructive & Reversible**: Never modifies built-in Antigravity files; uninstalling restores the default bees immediately.
 
-## Supported Model Icons (`assets/icons/`)
+## Icon Gallery (20 Awake + 20 Sleeping)
 
-Each model ships with both an awake (`<model-id>.png`) and sleeping (`<model-id>-sleep.png`) pixel-art badge:
+### Coordinator (Orchestrators)
 
-- **Coordinator**: `gemini-pro-orchestrator{,-sleep}.png`, `gemini-pro-orchestrator-argon{,-sleep}.png`, `gemini-pro-orchestrator-neon{,-sleep}.png`
-- **Claude Opus 5.5**: `claude-opus-5-5-{low,medium,high}{,-sleep}.png`
-- **Claude Sonnet 5.5**: `claude-sonnet-5-5-{low,medium,high}{,-sleep}.png`
-- **Gemini 4 Carbon**: `gemini-4-carbon-{low,medium,high}{,-sleep}.png`
-- **Gemini 4 Hydrogen**: `gemini-4-hydrogen-{low,medium,high,xhigh}{,-sleep}.png`
-- **Gemini 4 Neon**: `gemini-4-neon-{low,medium,high,xhigh}{,-sleep}.png`
+| Model ID | Awake | Sleeping (`zZ`) |
+| :--- | :---: | :---: |
+| `gemini-pro-orchestrator` | <img src="assets/icons/gemini-pro-orchestrator.png" width="48" height="48" alt="gemini-pro-orchestrator" /> | <img src="assets/icons/gemini-pro-orchestrator-sleep.png" width="48" height="48" alt="gemini-pro-orchestrator-sleep" /> |
+| `gemini-pro-orchestrator-argon` | <img src="assets/icons/gemini-pro-orchestrator-argon.png" width="48" height="48" alt="gemini-pro-orchestrator-argon" /> | <img src="assets/icons/gemini-pro-orchestrator-argon-sleep.png" width="48" height="48" alt="gemini-pro-orchestrator-argon-sleep" /> |
+| `gemini-pro-orchestrator-neon` | <img src="assets/icons/gemini-pro-orchestrator-neon.png" width="48" height="48" alt="gemini-pro-orchestrator-neon" /> | <img src="assets/icons/gemini-pro-orchestrator-neon-sleep.png" width="48" height="48" alt="gemini-pro-orchestrator-neon-sleep" /> |
+
+### Workers
+
+| Model ID | Awake | Sleeping (`zZ`) |
+| :--- | :---: | :---: |
+| `claude-opus-5-5-low` | <img src="assets/icons/claude-opus-5-5-low.png" width="48" height="48" alt="claude-opus-5-5-low" /> | <img src="assets/icons/claude-opus-5-5-low-sleep.png" width="48" height="48" alt="claude-opus-5-5-low-sleep" /> |
+| `claude-opus-5-5-medium` | <img src="assets/icons/claude-opus-5-5-medium.png" width="48" height="48" alt="claude-opus-5-5-medium" /> | <img src="assets/icons/claude-opus-5-5-medium-sleep.png" width="48" height="48" alt="claude-opus-5-5-medium-sleep" /> |
+| `claude-opus-5-5-high` | <img src="assets/icons/claude-opus-5-5-high.png" width="48" height="48" alt="claude-opus-5-5-high" /> | <img src="assets/icons/claude-opus-5-5-high-sleep.png" width="48" height="48" alt="claude-opus-5-5-high-sleep" /> |
+| `claude-sonnet-5-5-low` | <img src="assets/icons/claude-sonnet-5-5-low.png" width="48" height="48" alt="claude-sonnet-5-5-low" /> | <img src="assets/icons/claude-sonnet-5-5-low-sleep.png" width="48" height="48" alt="claude-sonnet-5-5-low-sleep" /> |
+| `claude-sonnet-5-5-medium` | <img src="assets/icons/claude-sonnet-5-5-medium.png" width="48" height="48" alt="claude-sonnet-5-5-medium" /> | <img src="assets/icons/claude-sonnet-5-5-medium-sleep.png" width="48" height="48" alt="claude-sonnet-5-5-medium-sleep" /> |
+| `claude-sonnet-5-5-high` | <img src="assets/icons/claude-sonnet-5-5-high.png" width="48" height="48" alt="claude-sonnet-5-5-high" /> | <img src="assets/icons/claude-sonnet-5-5-high-sleep.png" width="48" height="48" alt="claude-sonnet-5-5-high-sleep" /> |
+| `gemini-4-carbon-low` | <img src="assets/icons/gemini-4-carbon-low.png" width="48" height="48" alt="gemini-4-carbon-low" /> | <img src="assets/icons/gemini-4-carbon-low-sleep.png" width="48" height="48" alt="gemini-4-carbon-low-sleep" /> |
+| `gemini-4-carbon-medium` | <img src="assets/icons/gemini-4-carbon-medium.png" width="48" height="48" alt="gemini-4-carbon-medium" /> | <img src="assets/icons/gemini-4-carbon-medium-sleep.png" width="48" height="48" alt="gemini-4-carbon-medium-sleep" /> |
+| `gemini-4-carbon-high` | <img src="assets/icons/gemini-4-carbon-high.png" width="48" height="48" alt="gemini-4-carbon-high" /> | <img src="assets/icons/gemini-4-carbon-high-sleep.png" width="48" height="48" alt="gemini-4-carbon-high-sleep" /> |
+| `gemini-4-hydrogen-low` | <img src="assets/icons/gemini-4-hydrogen-low.png" width="48" height="48" alt="gemini-4-hydrogen-low" /> | <img src="assets/icons/gemini-4-hydrogen-low-sleep.png" width="48" height="48" alt="gemini-4-hydrogen-low-sleep" /> |
+| `gemini-4-hydrogen-medium` | <img src="assets/icons/gemini-4-hydrogen-medium.png" width="48" height="48" alt="gemini-4-hydrogen-medium" /> | <img src="assets/icons/gemini-4-hydrogen-medium-sleep.png" width="48" height="48" alt="gemini-4-hydrogen-medium-sleep" /> |
+| `gemini-4-hydrogen-high` | <img src="assets/icons/gemini-4-hydrogen-high.png" width="48" height="48" alt="gemini-4-hydrogen-high" /> | <img src="assets/icons/gemini-4-hydrogen-high-sleep.png" width="48" height="48" alt="gemini-4-hydrogen-high-sleep" /> |
+| `gemini-4-hydrogen-xhigh` | <img src="assets/icons/gemini-4-hydrogen-xhigh.png" width="48" height="48" alt="gemini-4-hydrogen-xhigh" /> | <img src="assets/icons/gemini-4-hydrogen-xhigh-sleep.png" width="48" height="48" alt="gemini-4-hydrogen-xhigh-sleep" /> |
+| `gemini-4-neon-low` | <img src="assets/icons/gemini-4-neon-low.png" width="48" height="48" alt="gemini-4-neon-low" /> | <img src="assets/icons/gemini-4-neon-low-sleep.png" width="48" height="48" alt="gemini-4-neon-low-sleep" /> |
+| `gemini-4-neon-medium` | <img src="assets/icons/gemini-4-neon-medium.png" width="48" height="48" alt="gemini-4-neon-medium" /> | <img src="assets/icons/gemini-4-neon-medium-sleep.png" width="48" height="48" alt="gemini-4-neon-medium-sleep" /> |
+| `gemini-4-neon-high` | <img src="assets/icons/gemini-4-neon-high.png" width="48" height="48" alt="gemini-4-neon-high" /> | <img src="assets/icons/gemini-4-neon-high-sleep.png" width="48" height="48" alt="gemini-4-neon-high-sleep" /> |
+| `gemini-4-neon-xhigh` | <img src="assets/icons/gemini-4-neon-xhigh.png" width="48" height="48" alt="gemini-4-neon-xhigh" /> | <img src="assets/icons/gemini-4-neon-xhigh-sleep.png" width="48" height="48" alt="gemini-4-neon-xhigh-sleep" /> |
 
 ## Install & Enable
 
-1. Symlink (or copy) this repository into Antigravity's global plugins folder:
+Because Antigravity loads user plugins in `~/.gemini/config/plugins/` ahead of built-in plugins, installing this repo as `~/.gemini/config/plugins/swarm` shadows the built-in Swarm plugin non-destructively so the default **Swarm** tab renders the custom icons directly.
 
-   ```bash
-   ln -s /Users/stevechong/git/antigravity-swarm-icon ~/.gemini/config/plugins/antigravity-swarm-icon
-   ```
+```bash
+git clone https://github.com/ctm6100/Swarm-Neko-Pack-.git ~/.gemini/config/plugins/swarm
+```
 
-   *(Alternatively, register the repo's parent directory in `~/.gemini/config/plugins.json`.)*
+*(For local development, symlink your working copy instead: `ln -sfn /path/to/Swarm-Neko-Pack- ~/.gemini/config/plugins/swarm`.)*
 
-2. Open Antigravity's **Plugins** panel (`Customizations → Plugins`), confirm **Swarm Custom Icons** is enabled, and open **Swarm (Custom Icons)** from the side pane's `+` menu.
-3. *(Optional)* Toggle off the built-in **Swarm** plugin in **Plugins** if you only want **Swarm (Custom Icons)** shown in the side pane.
+Then:
+1. Open Antigravity's **Customizations → Plugins** panel and confirm **Swarm** is enabled.
+2. Toggle **Swarm** off/on (or restart Antigravity) so the `swarm_board` sidecar reloads with the texture pack active.
 
-## Uninstall / Disable
+## How It Hooks In
 
-- **Toggle off**: Disable **Swarm Custom Icons** in Antigravity's **Plugins** panel.
-- **Uninstall**: Uninstall **Swarm Custom Icons** from the **Plugins** panel, or remove the symlink/directory:
+Antigravity does not expose a native cross-plugin icon hook for built-in sidecars. Instead:
 
-  ```bash
-  rm ~/.gemini/config/plugins/antigravity-swarm-icon
-  ```
+1. `sidecars/swarm_board/main.mjs` patches `SidecarApp.prototype.page` and `SidecarApp.prototype.run` in memory, ensures `SWARM_OVERVIEW` and `SWARM_GRAPH_TAB` stay enabled, and dynamically imports Antigravity's untouched built-in `swarm_board/main.mjs`.
+2. On `/`, it injects `/swarm-icons/icons.css`, `/swarm-icons/resolver.js`, and `/swarm-icons/override.js` and registers `/swarm-icons/assets/<file>.png` for all 40 bundled PNGs.
+3. In the browser, `override.js` intercepts `/api/swarm` snapshots and wraps `window.SwarmHive` to swap bee sprites in place with awake or sleeping pixel-art PNGs.
+
+## Uninstall / Restore Default Bees
+
+Remove the installed plugin directory (or symlink) and restart Antigravity (or toggle **Swarm** in **Customizations → Plugins**):
+
+```bash
+rm -rf ~/.gemini/config/plugins/swarm
+```
 
 ## Verify
 
-Run the verification script (validates all 40 PNG assets (20 awake + 20 sleeping), manifests, model ID resolution, Coordinator/worker fallbacks, and HTML injection):
+Run the verification suite (validates all 40 PNG assets, manifests, feature flags, model/sleep resolution, and HTML injection):
 
 ```bash
 node test/verify.mjs

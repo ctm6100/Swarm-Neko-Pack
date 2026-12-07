@@ -56,5 +56,15 @@ SidecarApp.prototype.run = function patchedRun(...args) {
   return origRun.apply(this, args);
 };
 
+for (const [key, fallback] of [
+  ['SWARM_OVERVIEW', 'true'],
+  ['SWARM_GRAPH_TAB', 'true'],
+]) {
+  const val = process.env[key];
+  if (!val || /^\$\{flag:[^}]+\}$/.test(val)) {
+    process.env[key] = fallback;
+  }
+}
+
 const builtinMainPath = findBuiltinSwarmBoard();
 await import(pathToFileURL(builtinMainPath).href);
