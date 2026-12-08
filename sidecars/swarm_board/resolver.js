@@ -134,9 +134,9 @@
     return s.replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
   }
 
-  function extractEffort(norm, allowedTiers) {
+  function extractEffort(norm, allowedTiers, defaultTier = 'medium') {
     const tokens = norm.split('-');
-    let tier = 'medium';
+    let tier = defaultTier;
     for (let i = tokens.length - 1; i >= 0; i--) {
       const t = tokens[i];
       if (t === 'xhigh' || t === 'high' || t === 'medium' || t === 'low') {
@@ -197,7 +197,7 @@
       return `gemini-4-krypton-${tier}.png`;
     }
     if (norm.includes('gemini') && norm.includes('neon-r')) {
-      const tier = extractEffort(norm, ['low', 'medium', 'high', 'xhigh']);
+      const tier = extractEffort(norm, ['low', 'medium', 'high', 'xhigh'], 'xhigh');
       if (tier === 'xhigh') return 'gemini-4-neon-r-xhigh.png';
       return `gemini-4-neon-${tier}.png`;
     }

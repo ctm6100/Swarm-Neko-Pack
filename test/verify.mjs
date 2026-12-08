@@ -210,6 +210,14 @@ assert.equal(
   resolver.resolveModelIcon('google/gemini-4-neon-r-xhigh', { status: 'parked' }),
   'gemini-4-neon-r-xhigh-sleep.png'
 );
+assert.equal(
+  resolver.resolveModelIcon('gemini-4-neon-r'),
+  'gemini-4-neon-r-xhigh.png'
+);
+assert.equal(
+  resolver.resolveModelIcon('google/gemini-4-neon-r', { status: 'parked' }),
+  'gemini-4-neon-r-xhigh-sleep.png'
+);
 
 // 6. Unknown / unmapped worker models fall back to null (default bee)
 assert.equal(resolver.resolveModelIcon('openai/gpt-4o'), null);
