@@ -42,7 +42,7 @@ Click **`Icons`** in the top-right Swarm header bar (next to `● Live`) to open
 - **Built-in Icons Config Menu**: Click **Icons** in the Swarm header bar to toggle custom icons **Enabled / Disabled** live (instant revert to default bees), replace any built-in model's awake or sleeping (`zZ`) icon with your own image, or add brand-new model IDs with custom icons.
 - **Non-Destructive & Reversible**: Never modifies built-in Antigravity files; uninstalling restores the default bees immediately.
 
-## Icon Gallery (20 Awake + 20 Sleeping)
+## Icon Gallery (24 Awake + 24 Sleeping)
 
 ### Coordinator (Orchestrators)
 
@@ -69,6 +69,10 @@ Click **`Icons`** in the top-right Swarm header bar (next to `● Live`) to open
 | `gemini-4-hydrogen-medium` | <img src="assets/icons/gemini-4-hydrogen-medium.png" width="48" height="48" alt="gemini-4-hydrogen-medium" /> | <img src="assets/icons/gemini-4-hydrogen-medium-sleep.png" width="48" height="48" alt="gemini-4-hydrogen-medium-sleep" /> |
 | `gemini-4-hydrogen-high` | <img src="assets/icons/gemini-4-hydrogen-high.png" width="48" height="48" alt="gemini-4-hydrogen-high" /> | <img src="assets/icons/gemini-4-hydrogen-high-sleep.png" width="48" height="48" alt="gemini-4-hydrogen-high-sleep" /> |
 | `gemini-4-hydrogen-xhigh` | <img src="assets/icons/gemini-4-hydrogen-xhigh.png" width="48" height="48" alt="gemini-4-hydrogen-xhigh" /> | <img src="assets/icons/gemini-4-hydrogen-xhigh-sleep.png" width="48" height="48" alt="gemini-4-hydrogen-xhigh-sleep" /> |
+| `gemini-4-krypton-low` | <img src="assets/icons/gemini-4-krypton-low.png" width="48" height="48" alt="gemini-4-krypton-low" /> | <img src="assets/icons/gemini-4-krypton-low-sleep.png" width="48" height="48" alt="gemini-4-krypton-low-sleep" /> |
+| `gemini-4-krypton-medium` | <img src="assets/icons/gemini-4-krypton-medium.png" width="48" height="48" alt="gemini-4-krypton-medium" /> | <img src="assets/icons/gemini-4-krypton-medium-sleep.png" width="48" height="48" alt="gemini-4-krypton-medium-sleep" /> |
+| `gemini-4-krypton-high` | <img src="assets/icons/gemini-4-krypton-high.png" width="48" height="48" alt="gemini-4-krypton-high" /> | <img src="assets/icons/gemini-4-krypton-high-sleep.png" width="48" height="48" alt="gemini-4-krypton-high-sleep" /> |
+| `gemini-4-krypton-xhigh` | <img src="assets/icons/gemini-4-krypton-xhigh.png" width="48" height="48" alt="gemini-4-krypton-xhigh" /> | <img src="assets/icons/gemini-4-krypton-xhigh-sleep.png" width="48" height="48" alt="gemini-4-krypton-xhigh-sleep" /> |
 | `gemini-4-neon-low` | <img src="assets/icons/gemini-4-neon-low.png" width="48" height="48" alt="gemini-4-neon-low" /> | <img src="assets/icons/gemini-4-neon-low-sleep.png" width="48" height="48" alt="gemini-4-neon-low-sleep" /> |
 | `gemini-4-neon-medium` | <img src="assets/icons/gemini-4-neon-medium.png" width="48" height="48" alt="gemini-4-neon-medium" /> | <img src="assets/icons/gemini-4-neon-medium-sleep.png" width="48" height="48" alt="gemini-4-neon-medium-sleep" /> |
 | `gemini-4-neon-high` | <img src="assets/icons/gemini-4-neon-high.png" width="48" height="48" alt="gemini-4-neon-high" /> | <img src="assets/icons/gemini-4-neon-high-sleep.png" width="48" height="48" alt="gemini-4-neon-high-sleep" /> |
@@ -93,7 +97,7 @@ Then:
 Antigravity does not expose a native cross-plugin icon hook for built-in sidecars. Instead:
 
 1. `sidecars/swarm_board/main.mjs` patches `SidecarApp.prototype.page` and `SidecarApp.prototype.run` in memory, ensures `SWARM_OVERVIEW` and `SWARM_GRAPH_TAB` stay enabled, and dynamically imports Antigravity's untouched built-in `swarm_board/main.mjs`.
-2. On `/`, it injects `/swarm-icons/icons.css`, `/swarm-icons/resolver.js`, `/swarm-icons/override.js`, and `/swarm-icons/config_ui.js` and registers `/swarm-icons/assets/<file>.png` for all 40 bundled PNGs.
+2. On `/`, it injects `/swarm-icons/icons.css`, `/swarm-icons/resolver.js`, `/swarm-icons/override.js`, and `/swarm-icons/config_ui.js` and registers `/swarm-icons/assets/<file>.png` for all 48 bundled PNGs.
 3. In the browser, `override.js` intercepts `/api/swarm` snapshots and wraps `window.SwarmHive` to swap bee sprites in place with awake or sleeping pixel-art PNGs.
 
 ## Uninstall / Restore Default Bees
@@ -106,7 +110,7 @@ rm -rf ~/.gemini/config/plugins/swarm
 
 ## Verify
 
-Run the verification suite (validates all 40 PNG assets, manifests, feature flags, model/sleep resolution, and HTML injection):
+Run the verification suite (validates all 48 PNG assets, manifests, feature flags, model/sleep resolution, and HTML injection):
 
 ```bash
 node test/verify.mjs

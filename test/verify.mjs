@@ -42,6 +42,10 @@ const EXPECTED_ICONS = [
   'gemini-4-hydrogen-medium.png',
   'gemini-4-hydrogen-high.png',
   'gemini-4-hydrogen-xhigh.png',
+  'gemini-4-krypton-low.png',
+  'gemini-4-krypton-medium.png',
+  'gemini-4-krypton-high.png',
+  'gemini-4-krypton-xhigh.png',
   'gemini-4-neon-low.png',
   'gemini-4-neon-medium.png',
   'gemini-4-neon-high.png',
@@ -58,14 +62,14 @@ const ALL_EXPECTED_ICONS = [...EXPECTED_ICONS, ...EXPECTED_SLEEP_ICONS];
 
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
-// 1. Verify all 40 PNG assets (20 awake + 20 sleeping) in assets/icons/
+// 1. Verify all 48 PNG assets (24 awake + 24 sleeping) in assets/icons/
 const actualIcons = readdirSync(ICONS_DIR)
   .filter((f) => f.endsWith('.png'))
   .sort();
 assert.deepEqual(
   actualIcons,
   [...ALL_EXPECTED_ICONS].sort(),
-  'Exact 40 PNG icons (20 awake + 20 sleeping) must exist in assets/icons/'
+  'Exact 48 PNG icons (24 awake + 24 sleeping) must exist in assets/icons/'
 );
 
 for (const file of ALL_EXPECTED_ICONS) {
@@ -111,7 +115,7 @@ const sidecarPkg = JSON.parse(
 );
 assert.equal(sidecarPkg.type, 'module');
 
-// 3. Verify all 20 model IDs resolve across case, prefix, punctuation, and UI suffixes
+// 3. Verify all 24 model IDs resolve across case, prefix, punctuation, and UI suffixes
 for (const file of EXPECTED_ICONS) {
   const id = file.slice(0, -4);
   const prefix = id.startsWith('claude-') ? 'anthropic/' : 'google/';
@@ -189,6 +193,14 @@ assert.equal(
   resolver.resolveModelIcon('google/gemini-4-neon-med'),
   'gemini-4-neon-medium.png'
 );
+assert.equal(
+  resolver.resolveModelIcon('google/gemini-4-krypton'),
+  'gemini-4-krypton-medium.png'
+);
+assert.equal(
+  resolver.resolveModelIcon('Gemini 4 Krypton (Extra High)'),
+  'gemini-4-krypton-xhigh.png'
+);
 
 // 6. Unknown / unmapped worker models fall back to null (default bee)
 assert.equal(resolver.resolveModelIcon('openai/gpt-4o'), null);
@@ -196,7 +208,7 @@ assert.equal(resolver.resolveModelIcon('unknown-model'), null);
 assert.equal(resolver.resolveModelIcon(''), null);
 assert.equal(resolver.resolveModelIcon(undefined), null);
 
-// 6b. Sleep mode resolution across all 20 models, states, coordinator & fallbacks
+// 6b. Sleep mode resolution across all 24 models, states, coordinator & fallbacks
 for (const file of EXPECTED_ICONS) {
   const id = file.slice(0, -4);
   const sleepFile = file.replace(/\.png$/i, '-sleep.png');

@@ -15,6 +15,10 @@
     'gemini-4-hydrogen-medium.png',
     'gemini-4-hydrogen-high.png',
     'gemini-4-hydrogen-xhigh.png',
+    'gemini-4-krypton-low.png',
+    'gemini-4-krypton-medium.png',
+    'gemini-4-krypton-high.png',
+    'gemini-4-krypton-xhigh.png',
     'gemini-4-neon-low.png',
     'gemini-4-neon-medium.png',
     'gemini-4-neon-high.png',
@@ -186,6 +190,10 @@
     if (norm.includes('gemini') && norm.includes('hydrogen')) {
       const tier = extractEffort(norm, ['low', 'medium', 'high', 'xhigh']);
       return `gemini-4-hydrogen-${tier}.png`;
+    }
+    if (norm.includes('gemini') && norm.includes('krypton')) {
+      const tier = extractEffort(norm, ['low', 'medium', 'high', 'xhigh']);
+      return `gemini-4-krypton-${tier}.png`;
     }
     if (norm.includes('gemini') && norm.includes('neon')) {
       const tier = extractEffort(norm, ['low', 'medium', 'high', 'xhigh']);
