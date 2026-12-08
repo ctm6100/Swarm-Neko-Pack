@@ -11,6 +11,16 @@
 
 ## Preview
 
+### In Action (Live Awake/Sleep Swapping, Outlines & Config Menu)
+
+<p align="center">
+  <img src="assets/screenshots/demo.gif" alt="Swarm Neko Pack in action — live awake/sleeping icon swaps, per-agent outlines, and Icons config menu" width="460" />
+</p>
+
+<p align="center">
+  <a href="assets/screenshots/graph-demo.mp4">Watch the Graph tab demo video (MP4)</a>
+</p>
+
 | Overview Tab | Members Tab |
 | :---: | :---: |
 | <img src="assets/screenshots/overview.png" alt="Swarm Overview with Neko Pack icons" width="380" /> | <img src="assets/screenshots/members.png" alt="Swarm Members with awake and sleeping Neko Pack icons" width="380" /> |
