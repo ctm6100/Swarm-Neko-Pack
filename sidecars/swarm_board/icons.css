@@ -53,6 +53,7 @@
   width: 32px;
   height: 32px;
   background: transparent !important;
+  box-shadow: 0 0 0 1.5px var(--swarm-agent-color, var(--o2-border, transparent));
   overflow: hidden;
   padding: 0;
 }

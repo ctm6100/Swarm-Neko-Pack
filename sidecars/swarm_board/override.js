@@ -128,16 +128,26 @@
     return null;
   }
 
-  function resolveAgentIconUrl(agentName, overrideSleeping) {
+  const ONBOARD_PLACEHOLDER_MODELS = {
+    'worker-a': 'claude-opus-5-5-medium',
+    'worker-b': 'gemini-4-neon-medium',
+    'worker-c': 'gemini-4-hydrogen-medium',
+  };
+
+  function resolveAgentIconUrl(agentName, overrideSleeping, allowPlaceholder) {
     const k = keyOf(agentName);
     if (!k) return null;
     const isCoord = k === 'coordinator' || (leadKey && k === leadKey);
     const info = memberMap.get(k) || (isCoord ? memberMap.get('coordinator') : null);
+    const placeholderModel =
+      !info && allowPlaceholder && ONBOARD_PLACEHOLDER_MODELS[k]
+        ? ONBOARD_PLACEHOLDER_MODELS[k]
+        : '';
     const sleeping =
       typeof overrideSleeping === 'boolean'
         ? overrideSleeping
         : Boolean(info && info.sleeping);
-    const file = resolver.resolveModelIcon(info ? info.model : '', {
+    const file = resolver.resolveModelIcon((info && info.model) || placeholderModel, {
       isCoordinator: isCoord || (info && info.role === 'coordinator'),
       role: info ? info.role : '',
       sleeping,
@@ -149,7 +159,8 @@
     const wrap = box.querySelector('.beewrap[data-bee]');
     if (!wrap) return;
     const domSleeping = detectDomSleeping(box);
-    const url = resolveAgentIconUrl(wrap.dataset.bee, domSleeping);
+    const inOnboard = Boolean(box.closest && box.closest('.o2-onb'));
+    const url = resolveAgentIconUrl(wrap.dataset.bee, domSleeping, inOnboard);
     const host = box.closest(HOST_SELECTOR);
 
     if (!url) {
@@ -236,11 +247,47 @@
     });
   }
 
+  function applyOnboardingSteps(root) {
+    root.querySelectorAll('.o2-onb').forEach((onb) => {
+      const stageWorkers = [...onb.querySelectorAll('.o2-onb-stage .o2-onb-w .beewrap[data-bee]')].map(
+        (w) => w.dataset.bee
+      );
+      const targets = ['coordinator', stageWorkers[0] || 'worker-a', stageWorkers[1] || 'worker-b'];
+      onb.querySelectorAll('.o2-onb-steps > li .o2-onb-i').forEach((tile, idx) => {
+        const img = tile.querySelector('img');
+        if (!img) return;
+        const agentName = targets[idx] || 'worker-a';
+        const url = resolveAgentIconUrl(agentName, false, true);
+        if (url) {
+          if (!img.dataset.swarmOrigSrc) {
+            img.dataset.swarmOrigSrc = img.getAttribute('src') || '';
+          }
+          tile.classList.add('swarm-custom-host');
+          const agentColor = colorForAgent(agentName);
+          if (agentColor) tile.style.setProperty('--swarm-agent-color', agentColor);
+          img.classList.add('swarm-custom-icon');
+          if (img.getAttribute('src') !== url) {
+            img.setAttribute('src', url);
+          }
+        } else {
+          tile.classList.remove('swarm-custom-host');
+          tile.style.removeProperty('--swarm-agent-color');
+          img.classList.remove('swarm-custom-icon');
+          if (img.dataset.swarmOrigSrc) {
+            img.setAttribute('src', img.dataset.swarmOrigSrc);
+            delete img.dataset.swarmOrigSrc;
+          }
+        }
+      });
+    });
+  }
+
   function applyIcons(root) {
     if (!root || !root.querySelectorAll) return;
     root.querySelectorAll('.beebox').forEach(applyBoxIcon);
     applyHiveRows(root);
     applyFeedAvatars(root);
+    applyOnboardingSteps(root);
   }
 
   // Wrap fetch so /api/swarm snapshots update memberMap before app.js renders.
