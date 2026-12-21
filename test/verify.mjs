@@ -51,6 +51,10 @@ const EXPECTED_ICONS = [
   'gemini-4-neon-high.png',
   'gemini-4-neon-xhigh.png',
   'gemini-4-neon-r-xhigh.png',
+  'gemini-helium-low.png',
+  'gemini-helium-medium.png',
+  'gemini-helium-high.png',
+  'gemini-helium-xhigh.png',
   'gemini-pro-orchestrator.png',
   'gemini-pro-orchestrator-argon.png',
   'gemini-pro-orchestrator-neon.png',
@@ -63,14 +67,14 @@ const ALL_EXPECTED_ICONS = [...EXPECTED_ICONS, ...EXPECTED_SLEEP_ICONS];
 
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
-// 1. Verify all 50 PNG assets (25 awake + 25 sleeping) in assets/icons/
+// 1. Verify all 58 PNG assets (29 awake + 29 sleeping) in assets/icons/
 const actualIcons = readdirSync(ICONS_DIR)
   .filter((f) => f.endsWith('.png'))
   .sort();
 assert.deepEqual(
   actualIcons,
   [...ALL_EXPECTED_ICONS].sort(),
-  'Exact 50 PNG icons (25 awake + 25 sleeping) must exist in assets/icons/'
+  'Exact 58 PNG icons (29 awake + 29 sleeping) must exist in assets/icons/'
 );
 
 for (const file of ALL_EXPECTED_ICONS) {
@@ -116,7 +120,7 @@ const sidecarPkg = JSON.parse(
 );
 assert.equal(sidecarPkg.type, 'module');
 
-// 3. Verify all 25 model IDs resolve across case, prefix, punctuation, and UI suffixes
+// 3. Verify all 29 model IDs resolve across case, prefix, punctuation, and UI suffixes
 for (const file of EXPECTED_ICONS) {
   const id = file.slice(0, -4);
   const prefix = id.startsWith('claude-') ? 'anthropic/' : 'google/';
@@ -218,6 +222,26 @@ assert.equal(
   resolver.resolveModelIcon('google/gemini-4-neon-r', { status: 'parked' }),
   'gemini-4-neon-r-xhigh-sleep.png'
 );
+assert.equal(
+  resolver.resolveModelIcon('gemini-helium'),
+  'gemini-helium-medium.png'
+);
+assert.equal(
+  resolver.resolveModelIcon('google/gemini-helium-high'),
+  'gemini-helium-high.png'
+);
+assert.equal(
+  resolver.resolveModelIcon('gemini-4-helium-xhigh'),
+  'gemini-helium-xhigh.png'
+);
+assert.equal(
+  resolver.resolveModelIcon('Gemini Helium (Extra High)'),
+  'gemini-helium-xhigh.png'
+);
+assert.equal(
+  resolver.resolveModelIcon('gemini-helium-high', { status: 'parked' }),
+  'gemini-helium-high-sleep.png'
+);
 
 // 6. Unknown / unmapped worker models fall back to null (default bee)
 assert.equal(resolver.resolveModelIcon('openai/gpt-4o'), null);
@@ -225,7 +249,7 @@ assert.equal(resolver.resolveModelIcon('unknown-model'), null);
 assert.equal(resolver.resolveModelIcon(''), null);
 assert.equal(resolver.resolveModelIcon(undefined), null);
 
-// 6b. Sleep mode resolution across all 25 models, states, coordinator & fallbacks
+// 6b. Sleep mode resolution across all 29 models, states, coordinator & fallbacks
 for (const file of EXPECTED_ICONS) {
   const id = file.slice(0, -4);
   const sleepFile = file.replace(/\.png$/i, '-sleep.png');

@@ -42,7 +42,7 @@ Click **`Icons`** in the top-right Swarm header bar (next to `● Live`) to open
 - **Built-in Icons Config Menu**: Click **Icons** in the Swarm header bar to toggle custom icons **Enabled / Disabled** live (instant revert to default bees), replace any built-in model's awake or sleeping (`zZ`) icon with your own image, or add brand-new model IDs with custom icons.
 - **Non-Destructive & Reversible**: Never modifies built-in Antigravity files; uninstalling restores the default bees immediately.
 
-## Icon Gallery (25 Awake + 25 Sleeping)
+## Icon Gallery (29 Awake + 29 Sleeping)
 
 ### Coordinator (Orchestrators)
 
@@ -78,6 +78,10 @@ Click **`Icons`** in the top-right Swarm header bar (next to `● Live`) to open
 | `gemini-4-neon-high` | <img src="assets/icons/gemini-4-neon-high.png" width="48" height="48" alt="gemini-4-neon-high" /> | <img src="assets/icons/gemini-4-neon-high-sleep.png" width="48" height="48" alt="gemini-4-neon-high-sleep" /> |
 | `gemini-4-neon-xhigh` | <img src="assets/icons/gemini-4-neon-xhigh.png" width="48" height="48" alt="gemini-4-neon-xhigh" /> | <img src="assets/icons/gemini-4-neon-xhigh-sleep.png" width="48" height="48" alt="gemini-4-neon-xhigh-sleep" /> |
 | `gemini-4-neon-r-xhigh` | <img src="assets/icons/gemini-4-neon-r-xhigh.png" width="48" height="48" alt="gemini-4-neon-r-xhigh" /> | <img src="assets/icons/gemini-4-neon-r-xhigh-sleep.png" width="48" height="48" alt="gemini-4-neon-r-xhigh-sleep" /> |
+| `gemini-helium-low` | <img src="assets/icons/gemini-helium-low.png" width="48" height="48" alt="gemini-helium-low" /> | <img src="assets/icons/gemini-helium-low-sleep.png" width="48" height="48" alt="gemini-helium-low-sleep" /> |
+| `gemini-helium-medium` | <img src="assets/icons/gemini-helium-medium.png" width="48" height="48" alt="gemini-helium-medium" /> | <img src="assets/icons/gemini-helium-medium-sleep.png" width="48" height="48" alt="gemini-helium-medium-sleep" /> |
+| `gemini-helium-high` | <img src="assets/icons/gemini-helium-high.png" width="48" height="48" alt="gemini-helium-high" /> | <img src="assets/icons/gemini-helium-high-sleep.png" width="48" height="48" alt="gemini-helium-high-sleep" /> |
+| `gemini-helium-xhigh` | <img src="assets/icons/gemini-helium-xhigh.png" width="48" height="48" alt="gemini-helium-xhigh" /> | <img src="assets/icons/gemini-helium-xhigh-sleep.png" width="48" height="48" alt="gemini-helium-xhigh-sleep" /> |
 
 ## Install & Enable
 
@@ -98,7 +102,7 @@ Then:
 Antigravity does not expose a native cross-plugin icon hook for built-in sidecars. Instead:
 
 1. `sidecars/swarm_board/main.mjs` patches `SidecarApp.prototype.page` and `SidecarApp.prototype.run` in memory, ensures `SWARM_OVERVIEW` and `SWARM_GRAPH_TAB` stay enabled, and dynamically imports Antigravity's untouched built-in `swarm_board/main.mjs`.
-2. On `/`, it injects `/swarm-icons/icons.css`, `/swarm-icons/resolver.js`, `/swarm-icons/override.js`, and `/swarm-icons/config_ui.js` and registers `/swarm-icons/assets/<file>.png` for all 50 bundled PNGs.
+2. On `/`, it injects `/swarm-icons/icons.css`, `/swarm-icons/resolver.js`, `/swarm-icons/override.js`, and `/swarm-icons/config_ui.js` and registers `/swarm-icons/assets/<file>.png` for all 58 bundled PNGs.
 3. In the browser, `override.js` intercepts `/api/swarm` snapshots and wraps `window.SwarmHive` to swap bee sprites in place with awake or sleeping pixel-art PNGs.
 
 ## Uninstall / Restore Default Bees
@@ -111,7 +115,7 @@ rm -rf ~/.gemini/config/plugins/swarm
 
 ## Verify
 
-Run the verification suite (validates all 50 PNG assets, manifests, feature flags, model/sleep resolution, and HTML injection):
+Run the verification suite (validates all 58 PNG assets, manifests, feature flags, model/sleep resolution, and HTML injection):
 
 ```bash
 node test/verify.mjs

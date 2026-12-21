@@ -24,6 +24,10 @@
     'gemini-4-neon-high.png',
     'gemini-4-neon-xhigh.png',
     'gemini-4-neon-r-xhigh.png',
+    'gemini-helium-low.png',
+    'gemini-helium-medium.png',
+    'gemini-helium-high.png',
+    'gemini-helium-xhigh.png',
     'gemini-pro-orchestrator.png',
     'gemini-pro-orchestrator-argon.png',
     'gemini-pro-orchestrator-neon.png',
@@ -204,6 +208,10 @@
     if (norm.includes('gemini') && norm.includes('neon')) {
       const tier = extractEffort(norm, ['low', 'medium', 'high', 'xhigh']);
       return `gemini-4-neon-${tier}.png`;
+    }
+    if (norm.includes('gemini') && norm.includes('helium')) {
+      const tier = extractEffort(norm, ['low', 'medium', 'high', 'xhigh']);
+      return `gemini-helium-${tier}.png`;
     }
 
     return null;
